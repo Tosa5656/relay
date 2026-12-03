@@ -1,21 +1,32 @@
-#include <iostream>
 #include <elf/elf.h>
-#include <cinttypes>
-#include <stdio.h>
+#include <iostream>
 
-int main(){
+static void print_syscalls(const ElfManager& manager) {
+    for (const SyscallInfo& sc : manager.find_syscalls()) {
+        std::cout << "syscall ";
+        if (sc.imm_size) {
+            std::cout << std::dec << sc.number;
+        } else {
+            std::cout << '?';
+        }
+        std::cout << " at 0x" << std::hex << sc.address << '\n';
+    }
+}
+
+int main() {
     ElfManager manager;
 
-    if(!manager.load("test"))
-    {
+    if (!manager.load("test")) {
         std::cerr << "Failed to open file!" << std::endl;
         return 1;
     }
 
-    std::vector<uint64_t> result = manager.find_syscalls();
+    print_syscalls(manager);
 
-    for (uint64_t address : result) {
-        std::cout << "syscall: 0x" << std::hex << address << "\n";
-    }
+    manager.change_syscall(1, 60);
+
+    std::cout << "---\n";
+    print_syscalls(manager);
+
     return 0;
 }
